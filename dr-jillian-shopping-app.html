@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Dr. Jillian's Shopping App ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#d4a843;--gold2:#f0c96e;--dark:#0a0806;
+  --card:rgba(255,255,255,0.04);--border:rgba(212,168,67,0.18);
+  --text:#f0ead8;--muted:#8a7f6a;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--dark);font-family:'Jost',sans-serif;color:var(--text);display:flex;flex-direction:column;height:100vh;}
+
+.app-header{background:linear-gradient(135deg,#1a1408 0%,#0d0b06 100%);border-bottom:1px solid var(--border);padding:14px 20px 10px;flex-shrink:0;position:relative;overflow:hidden;}
+.app-header::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(212,168,67,0.12) 0%,transparent 70%);}
+.header-row{display:flex;align-items:center;justify-content:space-between;}
+.app-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;color:var(--gold2);}
+.app-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:1px;}
+.total-pill{background:rgba(212,168,67,0.12);border:1px solid rgba(212,168,67,0.3);border-radius:99px;padding:5px 14px;text-align:center;}
+.total-pill-label{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.total-pill-value{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--gold);line-height:1.1;}
+
+.tab-bar{display:flex;background:#0d0b06;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;}
+.tab{flex:1;min-width:60px;padding:10px 4px;text-align:center;font-size:10px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+.scroll-area{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch;}
+.panel{display:none;}.panel.active{display:block;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:12px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+
+input[type=number],input[type=text],textarea{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:11px;padding:11px 14px;color:var(--text);font-size:15px;font-family:'Jost',sans-serif;outline:none;width:100%;transition:border-color 0.2s;-webkit-appearance:none;}
+input:focus,textarea:focus{border-color:var(--gold);}
+input::placeholder,textarea::placeholder{color:#555;}
+textarea{resize:none;height:70px;}
+
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0806;border:none;border-radius:11px;padding:12px 20px;font-weight:700;font-size:14px;font-family:'Jost',sans-serif;cursor:pointer;width:100%;letter-spacing:0.5px;transition:transform 0.1s;}
+.btn:active{transform:scale(0.97);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:11px;padding:9px 14px;font-size:13px;font-family:'Jost',sans-serif;cursor:pointer;}
+.btn-sm{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0806;border:none;border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px;font-family:'Jost',sans-serif;cursor:pointer;white-space:nowrap;}
+
+.row{display:flex;gap:10px;margin-bottom:10px;}.row input{flex:1;}
+.mb10{margin-bottom:10px;}.mb12{margin-bottom:12px;}
+
+/* SPEND LOG */
+.log-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.log-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border-radius:12px;padding:10px 14px;animation:fadeUp 0.2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.log-desc{font-size:14px;color:#d4c9a8;}
+.log-amt{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--gold);}
+.log-del{background:none;border:none;color:#555;font-size:16px;cursor:pointer;padding:2px 6px;margin-left:6px;}
+
+/* CHECKLIST */
+.check-list{display:flex;flex-direction:column;gap:10px;}
+.check-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:13px;padding:13px 15px;cursor:pointer;transition:all 0.2s;user-select:none;}
+.check-item.done{background:rgba(212,168,67,0.08);border-color:rgba(212,168,67,0.25);}
+.check-box{width:22px;height:22px;border-radius:7px;border:2px solid #444;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;font-size:13px;font-weight:900;}
+.check-item.done .check-box{background:var(--gold);border-color:var(--gold);color:#0a0806;}
+.check-label{font-size:15px;color:#c0b89a;transition:all 0.2s;}
+.check-item.done .check-label{color:var(--gold);text-decoration:line-through;}
+.check-footer{font-size:11px;color:var(--muted);text-align:right;margin-top:10px;}
+
+/* WISH LIST */
+.wish-grid{display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+.wish-card{background:rgba(255,255,255,0.04);border:1px solid rgba(212,168,67,0.15);border-radius:16px;overflow:hidden;animation:fadeUp 0.25s ease;position:relative;}
+.wish-card.purchased{border-color:rgba(74,222,128,0.25);background:rgba(74,222,128,0.04);}
+.wish-card.passed{opacity:0.45;}
+.wish-img{width:100%;height:180px;object-fit:cover;display:block;}
+.wish-img-placeholder{width:100%;height:100px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-size:32px;color:#333;}
+.wish-body{padding:13px;}
+.wish-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.wish-meta{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.wish-price{font-size:16px;font-weight:700;color:var(--gold);}
+.wish-store-tag{font-size:12px;color:var(--muted);background:rgba(255,255,255,0.06);padding:3px 10px;border-radius:99px;}
+.wish-notes{font-size:13px;color:#8a7f6a;margin-bottom:12px;line-height:1.5;}
+.wish-status-row{display:flex;gap:6px;}
+.status-btn{flex:1;padding:8px 4px;border-radius:9px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--muted);font-size:11px;font-family:'Jost',sans-serif;font-weight:600;cursor:pointer;transition:all 0.15s;}
+.status-btn.buy{border-color:rgba(74,222,128,0.3);color:#4ade80;}
+.status-btn.pass{border-color:rgba(248,113,113,0.3);color:#f87171;}
+.wish-badge{position:absolute;top:10px;right:10px;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:1px;}
+.badge-purchased{background:rgba(74,222,128,0.85);color:#0a1a0a;}
+.badge-passed{background:rgba(248,113,113,0.85);color:#1a0a0a;}
+.add-wish-form{display:none;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+.add-wish-form.open{display:block;}
+.photo-upload-area{border:2px dashed rgba(212,168,67,0.25);border-radius:12px;padding:18px;text-align:center;margin-bottom:12px;cursor:pointer;position:relative;}
+.photo-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{font-size:28px;margin-bottom:6px;}
+.upload-label{font-size:13px;color:var(--muted);}
+.preview-img{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px;}
+.filter-row{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.filter-btn{padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--muted);font-size:11px;font-family:'Jost',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.15s;}
+.filter-btn.active{background:rgba(212,168,67,0.15);border-color:rgba(212,168,67,0.4);color:var(--gold);}
+.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;margin-top:2px;}
+.empty{text-align:center;padding:36px 20px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:8px;}
+.empty-text{font-size:14px;}
+
+/* GIRLS BUDGET CARDS */
+.girl-card{border-radius:18px;padding:18px;margin-bottom:14px;border:1px solid;}
+.girl-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+.girl-stat{background:rgba(0,0,0,0.2);border-radius:12px;padding:10px 6px;text-align:center;}
+.girl-stat-label{font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.girl-stat-val{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;}
+.progress-track{background:rgba(255,255,255,0.1);border-radius:99px;height:8px;overflow:hidden;margin-bottom:10px;}
+.progress-fill{height:100%;border-radius:99px;transition:width 0.4s ease;}
+.over-msg{font-size:12px;text-align:center;color:#f87171;margin-bottom:8px;}
+.girl-log{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:160px;overflow-y:auto;}
+.girl-log-item{display:flex;justify-content:space-between;background:rgba(0,0,0,0.2);border-radius:10px;padding:8px 12px;font-size:13px;}
+.summary-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:12px;}
+.summary-row{display:flex;justify-content:space-around;flex-wrap:wrap;gap:14px;}
+.summary-stat{text-align:center;}
+.summary-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.summary-val{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;}
+
+/* STORES */
+.cat-row{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.cat-btn{padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--muted);font-size:11px;font-family:'Jost',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.15s;}
+.cat-btn.active{background:rgba(212,168,67,0.15);border-color:rgba(212,168,67,0.4);color:var(--gold);}
+.store-search-wrap{position:relative;margin-bottom:12px;}
+.store-search-wrap input{padding-left:36px;}
+.store-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
+.store-list{display:flex;flex-direction:column;gap:7px;}
+.store-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:13px;padding:12px 14px;user-select:none;transition:all 0.15s;}
+.store-item.visited{background:rgba(74,222,128,0.06);border-color:rgba(74,222,128,0.2);}
+.store-item.skip{background:rgba(248,113,113,0.05);border-color:rgba(248,113,113,0.15);opacity:0.55;}
+.store-item.return{background:rgba(212,168,67,0.07);border-color:rgba(212,168,67,0.25);}
+.store-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(255,255,255,0.05);}
+.store-info{flex:1;min-width:0;}
+.store-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.store-cat{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+.store-actions{display:flex;gap:5px;flex-shrink:0;}
+.store-act-btn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.store-act-btn.v-active{background:rgba(74,222,128,0.2);border-color:rgba(74,222,128,0.4);}
+.store-act-btn.s-active{background:rgba(248,113,113,0.2);border-color:rgba(248,113,113,0.3);}
+.store-act-btn.r-active{background:rgba(212,168,67,0.2);border-color:rgba(212,168,67,0.4);}
+.store-count{font-size:11px;color:var(--muted);text-align:right;margin-bottom:10px;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:11px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-row">
+    <div>
+      <div class="app-title">Dr. Jillian ✨</div>
+      <div class="app-sub">Concord Mills · Girls' Day Out</div>
+    </div>
+    <div class="total-pill">
+      <div class="total-pill-label">My Total</div>
+      <div class="total-pill-value" id="headerTotal">$0.00</div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('spend')">💛 Me</div>
+  <div class="tab" onclick="switchTab('girls')">👧 Girls</div>
+  <div class="tab" onclick="switchTab('list')">✅ List</div>
+  <div class="tab" onclick="switchTab('wish')">📸 Wish</div>
+  <div class="tab" onclick="switchTab('stores')">🏬 Stores</div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- ME TAB -->
+  <div class="panel active" id="panel-spend">
+    <div class="card">
+      <div class="card-title">💛 Add My Purchase</div>
+      <input type="text" id="spendDesc" placeholder="What did you buy?" class="mb10"/>
+      <div class="row">
+        <input type="number" id="spendAmt" placeholder="Price ($)" min="0" step="0.01"/>
+        <button class="btn-sm" onclick="addSpend()">Add</button>
+      </div>
+    </div>
+    <div class="card" id="spendLogCard" style="display:none;">
+      <div class="card-title">🛍️ My Purchases</div>
+      <div class="log-list" id="spendLog"></div>
+    </div>
+    <div class="empty" id="spendEmpty">
+      <div class="empty-icon">💳</div>
+      <div class="empty-text">No purchases yet.<br/>Add your first one above!</div>
+    </div>
+  </div>
+
+  <!-- GIRLS TAB -->
+  <div class="panel" id="panel-girls">
+    <div class="summary-card" id="summaryCard">
+      <div class="card-title">📊 Group Summary</div>
+      <div class="summary-row" id="summaryRow"></div>
+    </div>
+    <div id="girlCards"></div>
+  </div>
+
+  <!-- LIST TAB -->
+  <div class="panel" id="panel-list">
+    <div class="card">
+      <div class="card-title">🎯 My Shopping List</div>
+      <div class="check-list" id="checkList"></div>
+      <div class="check-footer" id="checkFooter"></div>
+    </div>
+  </div>
+
+  <!-- WISH TAB -->
+  <div class="panel" id="panel-wish">
+    <button class="btn mb12" onclick="toggleAddWish()">📸 Add Item to Wish List</button>
+    <div class="add-wish-form" id="addWishForm">
+      <div class="section-label">Photo</div>
+      <div id="previewWrap"></div>
+      <div class="photo-upload-area" id="uploadArea">
+        <input type="file" accept="image/*" capture="environment" id="photoInput" onchange="handlePhoto(event)"/>
+        <div class="upload-icon">📷</div>
+        <div class="upload-label">Tap to take a photo or choose from camera roll</div>
+      </div>
+      <div class="section-label">Details</div>
+      <input type="text" id="wishName" placeholder="Item name (e.g. Gold Sandals)" class="mb10"/>
+      <div class="row">
+        <input type="number" id="wishPrice" placeholder="Price ($)" min="0" step="0.01"/>
+        <input type="text" id="wishStore" placeholder="Store name"/>
+      </div>
+      <textarea id="wishNotes" placeholder="Notes (color, size, thoughts...)" class="mb10"></textarea>
+      <div class="row">
+        <button class="btn" onclick="saveWishItem()">Save Item</button>
+        <button class="btn-ghost" onclick="cancelAddWish()">Cancel</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterWish('all',this)">All</button>
+      <button class="filter-btn" onclick="filterWish('maybe',this)">Maybe</button>
+      <button class="filter-btn" onclick="filterWish('purchased',this)">Bought ✓</button>
+      <button class="filter-btn" onclick="filterWish('passed',this)">Passed</button>
+    </div>
+    <div class="wish-grid" id="wishGrid"></div>
+    <div class="empty" id="wishEmpty">
+      <div class="empty-icon">📸</div>
+      <div class="empty-text">No wish list items yet.<br/>Tap the button above!</div>
+    </div>
+  </div>
+
+  <!-- STORES TAB -->
+  <div class="panel" id="panel-stores">
+    <div class="legend">
+      <div class="legend-item">✅ Visited</div>
+      <div class="legend-item">⭐ Return</div>
+      <div class="legend-item">❌ Skip</div>
+    </div>
+    <div class="store-search-wrap">
+      <span class="store-search-icon">🔍</span>
+      <input type="text" id="storeSearch" placeholder="Search stores..." oninput="renderStores()"/>
+    </div>
+    <div class="cat-row" id="catRow"></div>
+    <div class="store-count" id="storeCount"></div>
+    <div class="store-list" id="storeList"></div>
+  </div>
+
+</div>
+
+<script>
+// ── GIRLS CONFIG ───────────────────────────────────────
+const GIRLS = [
+  {id:'jenavieve', name:'Jenavieve', emoji:'💜', color:'#c084fc', bg:'rgba(192,132,252,0.08)', border:'rgba(192,132,252,0.25)', grad:'linear-gradient(90deg,#c084fc,#a855f7)'},
+  {id:'melony',    name:'Melony',    emoji:'🩷', color:'#f472b6', bg:'rgba(244,114,182,0.08)', border:'rgba(244,114,182,0.25)', grad:'linear-gradient(90deg,#f472b6,#fb923c)'},
+  {id:'harmony',   name:'Harmony',   emoji:'💚', color:'#34d399', bg:'rgba(52,211,153,0.08)',  border:'rgba(52,211,153,0.25)',  grad:'linear-gradient(90deg,#34d399,#22d3ee)'},
+];
+
+// ── STORE DATA ─────────────────────────────────────────
+const STORES = [
+  {n:"Aerie",c:"Fashion",e:"👗"},{n:"Aéropostale",c:"Fashion",e:"👗"},{n:"American Eagle",c:"Fashion",e:"👗"},
+  {n:"Banana Republic Factory",c:"Fashion",e:"👗"},{n:"Brooks Brothers",c:"Fashion",e:"👗"},
+  {n:"Buckle",c:"Fashion",e:"👗"},{n:"Camille La Vie",c:"Fashion",e:"👗"},{n:"Carter's",c:"Fashion",e:"👶"},
+  {n:"Cavender's Boot City",c:"Fashion",e:"🤠"},{n:"Cotton On",c:"Fashion",e:"👗"},
+  {n:"DTLR",c:"Fashion",e:"👟"},{n:"Eddie Bauer",c:"Fashion",e:"🧥"},{n:"Express",c:"Fashion",e:"👗"},
+  {n:"Gap Outlet",c:"Fashion",e:"👗"},{n:"Guess",c:"Fashion",e:"👗"},{n:"H&M",c:"Fashion",e:"👗"},
+  {n:"Hi Level Fashion",c:"Fashion",e:"👗"},{n:"Hot Topic",c:"Fashion",e:"🖤"},
+  {n:"J. Crew",c:"Fashion",e:"👗"},{n:"Lacoste",c:"Fashion",e:"🐊"},{n:"Levi's",c:"Fashion",e:"👖"},
+  {n:"LOFT",c:"Fashion",e:"👗"},{n:"Nautica",c:"Fashion",e:"⛵"},{n:"Old Navy",c:"Fashion",e:"👗"},
+  {n:"PacSun",c:"Fashion",e:"🏄"},{n:"Primark",c:"Fashion",e:"👗"},{n:"The Children's Place",c:"Fashion",e:"👶"},
+  {n:"Tommy Hilfiger",c:"Fashion",e:"🇺🇸"},{n:"Torrid",c:"Fashion",e:"💜"},{n:"True Religion",c:"Fashion",e:"👖"},
+  {n:"Victoria's Secret",c:"Fashion",e:"🌹"},{n:"Vineyard Vines",c:"Fashion",e:"🐋"},
+  {n:"Windsor",c:"Fashion",e:"👗"},{n:"BoxLunch",c:"Fashion",e:"📦"},
+  {n:"Champs Sports",c:"Shoes",e:"👟"},{n:"Crocs",c:"Shoes",e:"👟"},{n:"Finish Line",c:"Shoes",e:"👟"},
+  {n:"Foot Locker",c:"Shoes",e:"👟"},{n:"Journeys",c:"Shoes",e:"👟"},{n:"Rack Room Shoes",c:"Shoes",e:"👠"},
+  {n:"Skechers",c:"Shoes",e:"👟"},{n:"Steve Madden",c:"Shoes",e:"👠"},{n:"Vans",c:"Shoes",e:"👟"},
+  {n:"Coach Outlet",c:"Luxury",e:"👜"},{n:"Kate Spade New York",c:"Luxury",e:"👜"},
+  {n:"Michael Kors Outlet",c:"Luxury",e:"👜"},{n:"Polo Ralph Lauren Factory",c:"Luxury",e:"👑"},{n:"Vera Bradley",c:"Luxury",e:"👜"},
+  {n:"Adidas",c:"Sports",e:"⚽"},{n:"Bass Pro Shops",c:"Sports",e:"🎣"},{n:"DICK'S Sporting Goods",c:"Sports",e:"🏋️"},
+  {n:"New Balance",c:"Sports",e:"🏃"},{n:"Nike Factory Store",c:"Sports",e:"✔️"},
+  {n:"Under Armour",c:"Sports",e:"💪"},{n:"Zumiez",c:"Sports",e:"🛹"},
+  {n:"Bath & Body Works",c:"Beauty",e:"🧴"},{n:"GNC",c:"Health",e:"💊"},{n:"Sephora",c:"Beauty",e:"💄"},
+  {n:"Banter by Piercing Pagoda",c:"Jewelry",e:"💍"},{n:"Claire's",c:"Jewelry",e:"💎"},
+  {n:"Kay Jewelers",c:"Jewelry",e:"💍"},{n:"Pandora",c:"Jewelry",e:"🪬"},{n:"Zales",c:"Jewelry",e:"💎"},
+  {n:"AT&T",c:"Services",e:"📱"},{n:"GameStop",c:"Electronics",e:"🎮"},{n:"T-Mobile",c:"Services",e:"📱"},
+  {n:"LEGO",c:"Entertainment",e:"🧱"},{n:"Miniso",c:"Other",e:"🛍️"},{n:"Spencer's",c:"Other",e:"😂"},
+  {n:"Yankee Candle",c:"Home",e:"🕯️"},{n:"Five Below",c:"Other",e:"💲"},{n:"Sunglass Hut",c:"Eyewear",e:"🕶️"},
+  {n:"LensCrafters",c:"Eyewear",e:"👓"},{n:"Build-A-Bear Workshop",c:"Entertainment",e:"🐻"},
+  {n:"Burlington",c:"Other",e:"🏬"},{n:"Books-A-Million",c:"Entertainment",e:"📚"},
+  {n:"Auntie Anne's",c:"Food",e:"🥨"},{n:"BJ's Restaurant & Brewhouse",c:"Food",e:"🍺"},
+  {n:"Bonefish Grill",c:"Food",e:"🐟"},{n:"Burger King",c:"Food",e:"🍔"},
+  {n:"Chipotle Mexican Grill",c:"Food",e:"🌯"},{n:"Cinnabon",c:"Food",e:"🍩"},
+  {n:"Cold Stone Creamery",c:"Food",e:"🍦"},{n:"Mac's Speed Shop",c:"Food",e:"🏍️"},
+  {n:"On The Border",c:"Food",e:"🌮"},{n:"Outback Steakhouse",c:"Food",e:"🥩"},
+  {n:"Popeyes",c:"Food",e:"🍗"},{n:"Razzoo's Cajun Cafe",c:"Food",e:"🦞"},
+  {n:"Shake Shack",c:"Food",e:"🍔"},{n:"Starbucks",c:"Food",e:"☕"},
+  {n:"AMC Theatres",c:"Entertainment",e:"🎬"},{n:"Dave & Buster's",c:"Entertainment",e:"🎮"},
+  {n:"SEA LIFE Aquarium",c:"Entertainment",e:"🐠"},{n:"The Escape Game",c:"Entertainment",e:"🔐"},
+  {n:"The Speedpark",c:"Entertainment",e:"🏎️"},{n:"Kids Jungle Playground",c:"Entertainment",e:"🌿"},
+];
+const CATS=['All','Fashion','Shoes','Luxury','Sports','Beauty','Jewelry','Food','Entertainment','Other','Services','Electronics','Health','Eyewear','Home'];
+
+// ── STATE ──────────────────────────────────────────────
+const CHECKS_DEFAULT=[{id:'shoes',label:'👠 Shoes',done:false},{id:'belt',label:'🪙 Gold Belt',done:false}];
+
+let state={
+  spent:0,log:[],checks:CHECKS_DEFAULT,wishItems:[],currentPhoto:null,stores:{},
+  girls:{
+    jenavieve:{budget:0,locked:false,spent:0,log:[]},
+    melony:{budget:0,locked:false,spent:0,log:[]},
+    harmony:{budget:0,locked:false,spent:0,log:[]},
+  }
+};
+
+function save(){
+  try{
+    const photoMap={};
+    state.wishItems.forEach(w=>{if(w.photo)photoMap[w.id]=w.photo;});
+    const slim={...state,wishItems:state.wishItems.map(w=>({...w,photo:null}))};
+    localStorage.setItem('drj_v3',JSON.stringify(slim));
+    Object.keys(photoMap).forEach(id=>{try{localStorage.setItem('drj_photo_'+id,photoMap[id]);}catch(e){}});
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw=localStorage.getItem('drj_v3');
+    if(raw){state=JSON.parse(raw);state.wishItems.forEach(w=>{const p=localStorage.getItem('drj_photo_'+w.id);if(p)w.photo=p;});}
+  }catch(e){}
+}
+
+// ── TABS ───────────────────────────────────────────────
+function switchTab(name){
+  const tabs=['spend','girls','list','wish','stores'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+// ── MY SPEND ───────────────────────────────────────────
+function fmt(n){return '$'+Number(n).toFixed(2);}
+function addSpend(){
+  const desc=document.getElementById('spendDesc').value.trim()||'Purchase';
+  const amt=parseFloat(document.getElementById('spendAmt').value);
+  if(isNaN(amt)||amt<=0)return;
+  state.spent+=amt;state.log.unshift({id:Date.now(),desc,amt});
+  document.getElementById('spendDesc').value='';document.getElementById('spendAmt').value='';
+  save();renderSpend();
+}
+function deleteSpend(id){
+  const item=state.log.find(l=>l.id===id);if(!item)return;
+  state.spent-=item.amt;state.log=state.log.filter(l=>l.id!==id);save();renderSpend();
+}
+function renderSpend(){
+  document.getElementById('headerTotal').textContent=fmt(state.spent);
+  const log=document.getElementById('spendLog');
+  const empty=document.getElementById('spendEmpty');
+  const card=document.getElementById('spendLogCard');
+  if(!state.log.length){card.style.display='none';empty.style.display='block';return;}
+  empty.style.display='none';card.style.display='block';
+  log.innerHTML=state.log.map(l=>`<div class="log-item"><span class="log-desc">${esc(l.desc)}</span><span style="display:flex;align-items:center;"><span class="log-amt">${fmt(l.amt)}</span><button class="log-del" onclick="deleteSpend(${l.id})">×</button></span></div>`).join('');
+}
+
+// ── GIRLS ──────────────────────────────────────────────
+function setBudget(gid){
+  const val=parseFloat(document.getElementById('budget_'+gid).value);
+  if(isNaN(val)||val<0)return;
+  state.girls[gid].budget=val;state.girls[gid].locked=true;
+  save();renderGirls();
+}
+function addGirlSpend(gid){
+  const desc=document.getElementById('gdesc_'+gid).value.trim()||'Purchase';
+  const amt=parseFloat(document.getElementById('gamt_'+gid).value);
+  if(isNaN(amt)||amt<=0)return;
+  state.girls[gid].spent+=amt;
+  state.girls[gid].log.unshift({id:Date.now(),desc,amt});
+  document.getElementById('gdesc_'+gid).value='';
+  document.getElementById('gamt_'+gid).value='';
+  save();renderGirls();
+}
+function renderGirls(){
+  const container=document.getElementById('girlCards');
+  container.innerHTML=GIRLS.map(g=>{
+    const d=state.girls[g.id];
+    const rem=d.budget-d.spent;
+    const pct=d.budget>0?Math.min((d.spent/d.budget)*100,100):0;
+    const over=d.locked&&rem<0;
+    return `<div class="girl-card" style="background:${g.bg};border-color:${g.border};">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span style="font-size:28px;">${g.emoji}</span>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:${g.color};">${g.name}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1.5px;text-transform:uppercase;">${d.locked?'Budget Tracker':'Set Budget Below'}</div>
+        </div>
+      </div>
+      ${!d.locked?`
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="budget_${g.id}" placeholder="Starting budget ($)" min="0" step="0.01" style="border-color:${g.border};"/>
+          <button onclick="setBudget('${g.id}')" style="background:${g.color};color:#0a0806;border:none;border-radius:11px;padding:10px 16px;font-weight:800;font-size:13px;font-family:'Jost',sans-serif;cursor:pointer;white-space:nowrap;">Set</button>
+        </div>
+      `:`
+        <div class="girl-stats">
+          <div class="girl-stat"><div class="girl-stat-label">Budget</div><div class="girl-stat-val" style="color:${g.color};">${fmt(d.budget)}</div></div>
+          <div class="girl-stat"><div class="girl-stat-label">Spent</div><div class="girl-stat-val" style="color:#f87171;">${fmt(d.spent)}</div></div>
+          <div class="girl-stat"><div class="girl-stat-label">Left</div><div class="girl-stat-val" style="color:${rem<0?'#f87171':'#4ade80'};">${fmt(rem)}</div></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${over?'#f87171':g.grad};"></div></div>
+        ${over?`<div class="over-msg">⚠️ Over budget by ${fmt(Math.abs(rem))}</div>`:''}
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="gdesc_${g.id}" placeholder="What did she buy?" style="border-color:${g.border};"/>
+          <div style="display:flex;gap:8px;">
+            <input type="number" id="gamt_${g.id}" placeholder="Amount ($)" min="0" step="0.01" style="border-color:${g.border};"/>
+            <button onclick="addGirlSpend('${g.id}')" style="background:${g.color};color:#0a0806;border:none;border-radius:11px;padding:10px 16px;font-weight:800;font-size:13px;font-family:'Jost',sans-serif;cursor:pointer;white-space:nowrap;">+ Add</button>
+          </div>
+        </div>
+        ${d.log.length?`<div class="girl-log">${d.log.map(l=>`<div class="girl-log-item"><span style="color:rgba(255,255,255,0.6);">${esc(l.desc)}</span><span style="color:${g.color};font-weight:700;">${fmt(l.amt)}</span></div>`).join('')}</div>`:''}
+      `}
+    </div>`;
+  }).join('');
+
+  // Summary
+  const totalBudget=GIRLS.reduce((s,g)=>s+(state.girls[g.id].budget||0),0);
+  const totalSpent=GIRLS.reduce((s,g)=>s+(state.girls[g.id].spent||0),0);
+  const totalLeft=totalBudget-totalSpent;
+  document.getElementById('summaryRow').innerHTML=`
+    <div class="summary-stat"><div class="summary-label">Total Budget</div><div class="summary-val" style="color:var(--gold);">${fmt(totalBudget)}</div></div>
+    <div class="summary-stat"><div class="summary-label">Total Spent</div><div class="summary-val" style="color:#f472b6;">${fmt(totalSpent)}</div></div>
+    <div class="summary-stat"><div class="summary-label">Total Left</div><div class="summary-val" style="color:${totalLeft<0?'#f87171':'#4ade80'};">${fmt(totalLeft)}</div></div>`;
+}
+
+// ── CHECKLIST ──────────────────────────────────────────
+function renderChecks(){
+  document.getElementById('checkList').innerHTML=state.checks.map(c=>`<div class="check-item${c.done?' done':''}" onclick="toggleCheck('${c.id}')"><div class="check-box">${c.done?'✓':''}</div><span class="check-label">${c.label}</span></div>`).join('');
+  const done=state.checks.filter(c=>c.done).length;
+  document.getElementById('checkFooter').textContent=`${done} of ${state.checks.length} found`;
+}
+function toggleCheck(id){const c=state.checks.find(c=>c.id===id);if(c)c.done=!c.done;save();renderChecks();}
+
+// ── WISH LIST ──────────────────────────────────────────
+let wishFilter='all';
+function toggleAddWish(){const f=document.getElementById('addWishForm');f.classList.toggle('open');if(f.classList.contains('open'))clearWishForm();}
+function cancelAddWish(){document.getElementById('addWishForm').classList.remove('open');clearWishForm();}
+function clearWishForm(){['wishName','wishPrice','wishStore','wishNotes'].forEach(id=>document.getElementById(id).value='');document.getElementById('previewWrap').innerHTML='';document.getElementById('uploadArea').style.display='block';state.currentPhoto=null;}
+function handlePhoto(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{state.currentPhoto=ev.target.result;document.getElementById('uploadArea').style.display='none';document.getElementById('previewWrap').innerHTML=`<img src="${ev.target.result}" class="preview-img"/>`;};
+  reader.readAsDataURL(file);
+}
+function saveWishItem(){
+  const name=document.getElementById('wishName').value.trim();if(!name){alert('Please enter an item name.');return;}
+  const price=parseFloat(document.getElementById('wishPrice').value)||0;
+  const store=document.getElementById('wishStore').value.trim();
+  const notes=document.getElementById('wishNotes').value.trim();
+  const item={id:Date.now(),name,price,store,notes,photo:state.currentPhoto,status:'maybe',created:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+  state.wishItems.unshift(item);save();cancelAddWish();renderWish();
+}
+function setWishStatus(id,status){const item=state.wishItems.find(w=>w.id===id);if(item)item.status=status;save();renderWish();}
+function deleteWish(id){state.wishItems=state.wishItems.filter(w=>w.id!==id);try{localStorage.removeItem('drj_photo_'+id);}catch(e){}save();renderWish();}
+function filterWish(f,btn){wishFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderWish();}
+function renderWish(){
+  const grid=document.getElementById('wishGrid');const empty=document.getElementById('wishEmpty');
+  let items=state.wishItems;if(wishFilter!=='all')items=items.filter(w=>w.status===wishFilter);
+  if(!items.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=items.map(w=>`<div class="wish-card${w.status==='purchased'?' purchased':''}${w.status==='passed'?' passed':''}">
+    ${w.photo?`<img src="${w.photo}" class="wish-img"/>`:`<div class="wish-img-placeholder">🛍️</div>`}
+    ${w.status==='purchased'?'<div class="wish-badge badge-purchased">BOUGHT ✓</div>':''}
+    ${w.status==='passed'?'<div class="wish-badge badge-passed">PASSED</div>':''}
+    <div class="wish-body">
+      <div class="wish-name">${esc(w.name)}</div>
+      <div class="wish-meta">${w.price>0?`<span class="wish-price">${fmt(w.price)}</span>`:''}${w.store?`<span class="wish-store-tag">${esc(w.store)}</span>`:''}<span style="font-size:11px;color:var(--muted)">${w.created||''}</span></div>
+      ${w.notes?`<div class="wish-notes">${esc(w.notes)}</div>`:''}
+      <div class="wish-status-row">
+        <button class="status-btn buy" onclick="setWishStatus(${w.id},'purchased')">✓ Bought</button>
+        <button class="status-btn pass" onclick="setWishStatus(${w.id},'passed')">✗ Pass</button>
+        <button class="status-btn" onclick="setWishStatus(${w.id},'maybe')">? Maybe</button>
+        <button class="status-btn" onclick="deleteWish(${w.id})">🗑</button>
+      </div>
+    </div></div>`).join('');
+}
+
+// ── STORES ─────────────────────────────────────────────
+let storeFilter='All';
+function initCats(){
+  document.getElementById('catRow').innerHTML=CATS.map(c=>`<button class="cat-btn${c==='All'?' active':''}" onclick="setCat('${c}',this)">${c}</button>`).join('');
+}
+function setCat(cat,btn){storeFilter=cat;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderStores();}
+function getStoreStatus(name){return state.stores[name]||null;}
+function cycleStore(name,action){
+  const map={v:'visited',s:'skip',r:'return'};const val=map[action];
+  state.stores[name]=(state.stores[name]===val)?null:val;save();renderStores();
+}
+function renderStores(){
+  const q=document.getElementById('storeSearch').value.toLowerCase().trim();
+  let filtered=STORES.filter(s=>(storeFilter==='All'||s.c===storeFilter)&&(!q||s.n.toLowerCase().includes(q)||s.c.toLowerCase().includes(q)));
+  filtered.sort((a,b)=>{const o={return:0,null:1,visited:2,skip:3};const sa=getStoreStatus(a.n)||'null';const sb=getStoreStatus(b.n)||'null';return o[sa]!==o[sb]?o[sa]-o[sb]:a.n.localeCompare(b.n);});
+  const v=Object.values(state.stores).filter(x=>x==='visited').length;
+  const r=Object.values(state.stores).filter(x=>x==='return').length;
+  const sk=Object.values(state.stores).filter(x=>x==='skip').length;
+  document.getElementById('storeCount').textContent=`${filtered.length} stores · ✅ ${v} visited · ⭐ ${r} return · ❌ ${sk} skip`;
+  document.getElementById('storeList').innerHTML=filtered.map(s=>{
+    const status=getStoreStatus(s.n);
+    let cls='store-item';if(status==='visited')cls+=' visited';else if(status==='skip')cls+=' skip';else if(status==='return')cls+=' return';
+    return `<div class="${cls}"><div class="store-icon">${s.e}</div><div class="store-info"><div class="store-name">${esc(s.n)}</div><div class="store-cat">${s.c}</div></div><div class="store-actions"><button class="store-act-btn${status==='visited'?' v-active':''}" onclick="cycleStore('${esc(s.n)}','v')">✅</button><button class="store-act-btn${status==='return'?' r-active':''}" onclick="cycleStore('${esc(s.n)}','r')">⭐</button><button class="store-act-btn${status==='skip'?' s-active':''}" onclick="cycleStore('${esc(s.n)}','s')">❌</button></div></div>`;
+  }).join('');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── INIT ───────────────────────────────────────────────
+load();
+renderSpend();renderGirls();renderChecks();renderWish();initCats();renderStores();
+document.getElementById('spendAmt').addEventListener('keydown',e=>{if(e.key==='Enter')addSpend();});
+document.getElementById('spendDesc').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('spendAmt').focus();});
+</script>
+</body>
+</html>
